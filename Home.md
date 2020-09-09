@@ -6,4 +6,4 @@ Welcome to the `saraalert-fhir-ig` wiki!
 
 - Sara Alert FHIR API documentation https://github.com/SaraAlert/SaraAlert/blob/master/API.md
 
-- M2M Walk Through (TBD)
+- [[M2M-Walk-Through]] (In Progress)
