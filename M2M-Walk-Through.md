@@ -12,3 +12,6 @@ Basically clone the repo, run `bundle install` and `yarn install` and setup and 
 
 1. For this tutorial, use https://mkjwk.org. Create a JWK with the following settings: Key Size `2048`, Key Use `Signature`, Algorithm `RS384`, Key ID `SHA-256`, Show X.509 `Yes`.
 
+```
+SCREEN SHOT PENDING
+```
