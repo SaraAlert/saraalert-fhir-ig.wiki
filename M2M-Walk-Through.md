@@ -80,3 +80,17 @@ Copy the JWT from the `Encoded` field. It should look garbled like this:
 ```
 eyJhbGciOiJSUzM4NCIsImtpZCI6IjNpYlRWLUk0NFppNExza3hIellYeHpVNWpfNThqX0NxRzJiY3lKT0Z1bnciLCJ0eXAiOiJKV1QifQ.eyJpc3MiOiJteVRlc3RBcHAiLCJzdWIiOiJteVRlc3RBcHAiLCJhdWQiOiJodHRwOi8vbG9jYWxob3N0OjMwMDAvb2F1dGgvdG9rZW4iLCJleHAiOjE1OTk2MDA0OTEsImp0aSI6MTU5OTYwMDE5MX0.OljK-13DGC6RvpHTgCFG0FgyFsEAlwcWIA8AEtzr_LrMJ8cTCWUYuLWNBR6TL6fiFIeW5vDJJdQ8zDUZC_rOMN-U-_oIulWNTWzEib3re0-ST8s3d1QFaZwgsa53C7m7WKUNvdEoKl5VA-YUjxayKQ3xbjUqR1aTy5IVkWeFi3iV0s1S53I6ZdpmiKP5MgCkXnLlWHehg10k4Ro571iOd54cphsrDueiCQBF7P88CoWsrV3uUhFnFSBR53JHWzYDX3-LYVDf1VJB_N8h_maD81MMbmGP7QucsXipQvsAA6G9ZfFzj9trvhRpI-Pk47G7aCca1raGMUja8AySybD0ng
 ```
+
+We are going to use this JWT in the next step, Request an Access Token.
+
+## Request an Access Token
+
+7. Using Postman, curl, or whatever HTTP library you like request an Access Token...
+
+REQUEST
+```
+POST http://localhost:3000/oauth/token
+{"client_id":"myTestApp","client_assertion":"<JWT FROM STEP 6>",
+"client_assertion_type":"urn:ietf:params:oauth:client-assertion-type:jwt-bearer","grant_type":"client_credentials","scope":"system/*.*"}
+```
+In the above example, I am posting JSON, but you can alternatively post `x-www-form-urlencoded` parameters. Make sure you use the proper `client_id` and `scope` that you registered in previous steps.
