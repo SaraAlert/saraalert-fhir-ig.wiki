@@ -12,9 +12,7 @@ Basically clone the repo, run `bundle install` and `yarn install` and setup and 
 
 3. For this tutorial, use https://mkjwk.org. Create a JWK with the following settings: Key Size `2048`, Key Use `Signature`, Algorithm `RS384`, Key ID `SHA-256`, Show X.509 `Yes`.
 
-```
-SCREEN SHOT PENDING
-```
+![mkjwk example](https://github.com/SaraAlert/saraalert-fhir-ig/blob/wiki/wiki/mkjwk.png)
 
 Copy all the fields:
 - Public and Private Keypair
@@ -78,6 +76,8 @@ In the `PAYLOAD` section enter:
   "jti":1599600191
 }
 ```
+
+![jwt.io example](https://github.com/SaraAlert/saraalert-fhir-ig/blob/wiki/wiki/jwtio.png)
 
 Set the `"exp"` field to be 5 minutes in the future (this is time in seconds since 1 Jan 1970), and set the `"jti"` to be random non-repeating number.
 
