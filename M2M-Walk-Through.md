@@ -63,13 +63,23 @@ mysql> select * from oauth_applications;
 In the `Decoded` section, enter the following `HEADER`:
 
 ```json
-{"alg":"RS384", "kid":"<KID FROM PUBLIC KEY>", "typ":"JWT"}
+{
+  "alg":"RS384",
+  "kid":"<KID FROM PUBLIC KEY>",
+  "typ":"JWT"
+}
 ```
 
 In the `PAYLOAD` section enter:
 
 ```json
-{"iss":"myTestApp", "sub":"myTestApp", "aud":"http://localhost:3000/oauth/token", "exp":1599600491, "jti":1599600191}
+{
+  "iss":"myTestApp",
+  "sub":"myTestApp",
+  "aud":"http://localhost:3000/oauth/token",
+  "exp":1599600491,
+  "jti":1599600191
+}
 ```
 Set the `"exp"` field to be 5 minutes in the future (this is time in seconds since 1 Jan 1970), and set the `"jti"` to be random non-repeating number.
 
@@ -81,7 +91,7 @@ Copy the JWT from the `Encoded` field. It should look garbled like this:
 eyJhbGciOiJSUzM4NCIsImtpZCI6IjNpYlRWLUk0NFppNExza3hIellYeHpVNWpfNThqX0NxRzJiY3lKT0Z1bnciLCJ0eXAiOiJKV1QifQ.eyJpc3MiOiJteVRlc3RBcHAiLCJzdWIiOiJteVRlc3RBcHAiLCJhdWQiOiJodHRwOi8vbG9jYWxob3N0OjMwMDAvb2F1dGgvdG9rZW4iLCJleHAiOjE1OTk2MDA0OTEsImp0aSI6MTU5OTYwMDE5MX0.OljK-13DGC6RvpHTgCFG0FgyFsEAlwcWIA8AEtzr_LrMJ8cTCWUYuLWNBR6TL6fiFIeW5vDJJdQ8zDUZC_rOMN-U-_oIulWNTWzEib3re0-ST8s3d1QFaZwgsa53C7m7WKUNvdEoKl5VA-YUjxayKQ3xbjUqR1aTy5IVkWeFi3iV0s1S53I6ZdpmiKP5MgCkXnLlWHehg10k4Ro571iOd54cphsrDueiCQBF7P88CoWsrV3uUhFnFSBR53JHWzYDX3-LYVDf1VJB_N8h_maD81MMbmGP7QucsXipQvsAA6G9ZfFzj9trvhRpI-Pk47G7aCca1raGMUja8AySybD0ng
 ```
 
-We are going to use this JWT in the next step, Request an Access Token.
+We are going to use your JWT in the next step, Request an Access Token.
 
 ## Request an Access Token
 
@@ -90,7 +100,40 @@ We are going to use this JWT in the next step, Request an Access Token.
 REQUEST
 ```
 POST http://localhost:3000/oauth/token
-{"client_id":"myTestApp","client_assertion":"<JWT FROM STEP 6>",
-"client_assertion_type":"urn:ietf:params:oauth:client-assertion-type:jwt-bearer","grant_type":"client_credentials","scope":"system/*.*"}
+{
+  "client_id": "myTestApp",
+  "client_assertion": "<JWT FROM STEP 6>",
+  "client_assertion_type": "urn:ietf:params:oauth:client-assertion-type:jwt-bearer",
+  "grant_type": "client_credentials",
+  "scope": "system/*.*"
+}
 ```
 In the above example, I am posting JSON, but you can alternatively post `x-www-form-urlencoded` parameters. Make sure you use the proper `client_id` and `scope` that you registered in previous steps.
+
+RESPONSE
+```
+{
+    "access_token": "fXHoedJMq-mdf8cqQvw5a4AY7SOb92McbJvDzNSP5q4",
+    "token_type": "Bearer",
+    "expires_in": 7200,
+    "scope": "system/*.*",
+    "created_at": 1599601092
+}
+```
+We are going to use the `"access_token"` value in API requests.
+
+## FHIR Requests
+
+8. Using Postman, curl, or whatever HTTP library you like request some FHIR Resources...
+
+REQUEST
+```
+curl 
+--location --request GET 'http://localhost:3000/fhir/r4/Patient/1' \
+--header 'Accept: application/fhir+json' \
+--header 'Authorization: Bearer fXHoedJMq-mdf8cqQvw5a4AY7SOb92McbJvDzNSP5q4'
+```
+
+Make sure you replace the token in the example with the token you obtained in Step #7.
+
+The response should be an HTTP 200 with a JSON formatted FHIR Patient.
