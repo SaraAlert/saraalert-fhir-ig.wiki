@@ -125,10 +125,9 @@ We are going to use the `"access_token"` value in API requests.
 
 REQUEST
 ```
-curl 
---location --request GET 'http://localhost:3000/fhir/r4/Patient/1' \
---header 'Accept: application/fhir+json' \
---header 'Authorization: Bearer fXHoedJMq-mdf8cqQvw5a4AY7SOb92McbJvDzNSP5q4'
+curl  --location --request GET 'http://localhost:3000/fhir/r4/Patient/1' \
+      --header 'Accept: application/fhir+json' \
+      --header 'Authorization: Bearer fXHoedJMq-mdf8cqQvw5a4AY7SOb92McbJvDzNSP5q4'
 ```
 
 Make sure you replace the token in the example with the token you obtained in Step #7.
