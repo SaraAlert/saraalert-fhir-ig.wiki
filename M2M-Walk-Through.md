@@ -31,15 +31,12 @@ Copy all the fields:
 ```
 bundle exec rails console
 Doorkeeper::Application.create(
-name: 'myTestApp',
-redirect_uri: 'urn:ietf:wg:oauth:2.0:oob',
-scopes: 'system/*.*', 
-jurisdiction_id: 1, 
-public_key_set: {
-    "keys": [
-      <PUBLIC KEY GOES HERE>
-    ]
-}.deep_stringify_keys.to_yaml)
+  name: 'myTestApp',
+  uid: 'myTestApp',
+  redirect_uri: 'urn:ietf:wg:oauth:2.0:oob',
+  scopes: 'system/*.*', 
+  jurisdiction_id: 1, 
+  public_key_set: { "keys": [ <PUBLIC KEY JSON GOES HERE> ] }.deep_stringify_keys.to_yaml)
 ```
 
 5. OPTIONAL. Verify the JWK was registered by querying the database.
@@ -81,6 +78,7 @@ In the `PAYLOAD` section enter:
   "jti":1599600191
 }
 ```
+
 Set the `"exp"` field to be 5 minutes in the future (this is time in seconds since 1 Jan 1970), and set the `"jti"` to be random non-repeating number.
 
 In the `VERIFY SIGNATURE` field, enter your `PUBLIC KEY` and `PRIVATE KEY` from the `Public Key (X.509 PEM Format)` and `Private Key (X.509 PEM Format)` fields that you generated in Step #3.
