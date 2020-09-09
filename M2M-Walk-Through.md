@@ -97,14 +97,13 @@ We are going to use your JWT in the next step, Request an Access Token.
 
 REQUEST
 ```
-POST http://localhost:3000/oauth/token
-{
-  "client_id": "myTestApp",
-  "client_assertion": "<JWT FROM STEP 6>",
-  "client_assertion_type": "urn:ietf:params:oauth:client-assertion-type:jwt-bearer",
-  "grant_type": "client_credentials",
-  "scope": "system/*.*"
-}
+curl --location --request POST 'http://localhost:3000/oauth/token' \
+     --header 'Content-Type: application/x-www-form-urlencoded' \
+     --data-urlencode 'scope=system/*.*' \
+     --data-urlencode 'grant_type=client_credentials' \
+     --data-urlencode 'client_assertion_type=urn:ietf:params:oauth:client-assertion-type:jwt-bearer' \
+     --data-urlencode 'client_assertion=<JWT FROM STEP 6>' \
+     --data-urlencode 'client_id=foobar'
 ```
 In the above example, I am posting JSON, but you can alternatively post `x-www-form-urlencoded` parameters. Make sure you use the proper `client_id` and `scope` that you registered in previous steps.
 
