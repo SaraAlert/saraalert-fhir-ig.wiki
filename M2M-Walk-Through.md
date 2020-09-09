@@ -10,7 +10,7 @@ Basically clone the repo, run `bundle install` and `yarn install` and setup and 
 
 ## Create a JWK
 
-3. For this tutorial, use https://mkjwk.org. Create a JWK with the following settings: Key Size `2048`, Key Use `Signature`, Algorithm `RS384`, Key ID `SHA-256`, Show X.509 `Yes`.
+3. For this tutorial, use https://mkjwk.org. Create a JWK with the following settings: Key Size `2048`, Key Use `Signature`, Algorithm `RS384`, Key ID `SHA-256`, Show X.509 `Yes`. Click the "Generate" button.
 
 ![mkjwk example](https://github.com/SaraAlert/saraalert-fhir-ig/blob/wiki/wiki/mkjwk.png)
 
@@ -103,9 +103,9 @@ curl --location --request POST 'http://localhost:3000/oauth/token' \
      --data-urlencode 'grant_type=client_credentials' \
      --data-urlencode 'client_assertion_type=urn:ietf:params:oauth:client-assertion-type:jwt-bearer' \
      --data-urlencode 'client_assertion=<JWT FROM STEP 6>' \
-     --data-urlencode 'client_id=foobar'
+     --data-urlencode 'client_id=myTestApp'
 ```
-In the above example, I am posting JSON, but you can alternatively post `x-www-form-urlencoded` parameters. Make sure you use the proper `client_id` and `scope` that you registered in previous steps.
+Make sure you use the proper `client_id` and `scope` that you registered in previous steps.
 
 RESPONSE
 ```
