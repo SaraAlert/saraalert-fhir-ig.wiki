@@ -55,3 +55,20 @@ mysql> select * from oauth_applications;
 2 rows in set (0.00 sec)
 
 ```
+
+## Create a Signed JWT
+
+6. We need a signed JWT to request an access token. In the tutorial use https://jwt.io/#debugger-io
+
+In the `Decoded` section, enter the following `HEADER`:
+
+```json
+{"alg":"RS384", "kid":"<KID FROM PUBLIC KEY>", "typ":"JWT"}
+```
+
+In the `PAYLOAD` section enter:
+
+```json
+{"iss":"myTestApp", "sub":"myTestApp", "aud":"http://localhost:3000/oauth/token", "exp":1599600491, "jti":1599600191}
+```
+Set the `"exp"` field to be 5 minutes in the future (this is time in seconds since 1 Jan 1970), and set the `"jti"` to be random non-repeating number.
