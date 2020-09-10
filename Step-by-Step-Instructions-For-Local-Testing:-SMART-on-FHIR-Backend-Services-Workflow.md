@@ -1,20 +1,18 @@
-This page documents a set of steps to connect to a local version of the Sara Alert FHIR API using the M2M Authz workflow.
+This page documents a set of steps to connect to a local version of the Sara Alert FHIR API using the SMART on FHIR Backend Services Workflow as described in the Sara Alert API documentation.
 
 ## Setup the Environment
 
-1. Install Sara Alert following the [README](https://github.com/SaraAlert/SaraAlert/blob/master/README.md)
+1. Clone and run Sara Alert following the steps in the [README](https://github.com/SaraAlert/SaraAlert/blob/master/README.md) for local setup. Make sure to have the database, Redis, and Sidekiq running for the full experience. At a minimum, the database and Redis need to be running.
 
-Basically clone the repo, run `bundle install` and `yarn install` and setup and configure a local MySQL database. Follow the steps in the [README](https://github.com/SaraAlert/SaraAlert/blob/master/README.md).
+2. Optionally, connect to the database to query some of the tables as we go through the workflow using `mysql --user=disease_trakker`
 
-2. Start your MySQL database using `mysql.server start`. Optionally, connect to the database to query some of the tables as we go through the workflow using `mysql --user=disease_trakker`
-
-## Create a JWK
+## Create a JWK (JSON Web Key)
 
 3. For this tutorial, use https://mkjwk.org. Create a JWK with the following settings: Key Size `2048`, Key Use `Signature`, Algorithm `RS384`, Key ID `SHA-256`, Show X.509 `Yes`. Click the "Generate" button.
 
 ![mkjwk example](https://github.com/SaraAlert/saraalert-fhir-ig/blob/master/wiki/mkjwk.png)
 
-Copy all the fields:
+Either keep this tool open with the generated values or save off all of the displayed values somewhere:
 - Public and Private Keypair
 - Public and Private Keypair Set
 - Public Key
@@ -22,22 +20,31 @@ Copy all the fields:
 - Self-Signed Certificate
 - Public Key (X.509 PEM Format)
 
-## Register the JWK
+## Register a New API Client Application
+4. Open the Rails console and create a new "shadow user" to be used by this new application when creating/updating records. 
+```
+bundle exec rails console # open Rails console
+User.create!(email: "test@example.com", password: User.rand_gen, jurisdiction: Jurisdiction.find_by(id: 1), force_password_change: false, api_enabled: true)
+```
 
-4. Open the Rails console and manually register your JWK.
+5. In the Rails console, create a new Doorkeeper OAuth application. The formal process for this registration requires admins to be sent the JWKS (JSON Web Key Set), desired jurisdiction, and email for associated user, and admins would then provide the generated client ID. Since this is just for local testing, the client ID is being sent manually and we assume an associated jurisdiction. 
+
+The "public key" obtained in Step 2 is what will be used to populate the <PUBLIC_KEY> in this step.
+
 
 ```
-bundle exec rails console
+bundle exec rails console # Open Rails console
 Doorkeeper::Application.create(
   name: 'myTestApp',
   uid: 'myTestApp',
   redirect_uri: 'urn:ietf:wg:oauth:2.0:oob',
   scopes: 'system/*.*', 
   jurisdiction_id: 1, 
-  public_key_set: { "keys": [ <PUBLIC KEY JSON GOES HERE> ] }.deep_stringify_keys.to_yaml)
+  user_id: <USER_ID>, # where <USER_ID> is replaced with the idea of the user created in Step 4 (user.id)
+  public_key_set: { "keys": [ <PUBLIC_KEY> ] }.deep_stringify_keys.to_yaml)
 ```
 
-5. OPTIONAL. Verify the JWK was registered by querying the database.
+6. OPTIONAL: Verify the application was properly registered by querying the database.
 
 ```
 mysql> select * from oauth_applications;
@@ -51,7 +58,7 @@ mysql> select * from oauth_applications;
 
 ```
 
-## Create a Signed JWT
+## Request Access Token: Create a Signed JWT
 
 6. We need a signed JWT to request an access token. In the tutorial use https://jwt.io/#debugger-io
 
@@ -67,12 +74,12 @@ In the `Decoded` section, enter the following `HEADER`:
 
 In the `PAYLOAD` section enter:
 
-```json
+```
 {
   "iss":"myTestApp",
   "sub":"myTestApp",
   "aud":"http://localhost:3000/oauth/token",
-  "exp":1599600491,
+  "exp":1599600491, //make sure this time is in the future otherwise you will see a SignatureExpired error.
   "jti":1599600191
 }
 ```
@@ -91,7 +98,7 @@ eyJhbGciOiJSUzM4NCIsImtpZCI6IjNpYlRWLUk0NFppNExza3hIellYeHpVNWpfNThqX0NxRzJiY3lK
 
 We are going to use your JWT in the next step, Request an Access Token.
 
-## Request an Access Token
+## Request an Access Token: Build Request
 
 7. Using Postman, curl, or whatever HTTP library you like request an Access Token...
 
