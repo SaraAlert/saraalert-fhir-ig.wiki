@@ -38,7 +38,7 @@ Doorkeeper::Application.create(
   name: 'myTestApp',
   uid: 'myTestApp',
   redirect_uri: 'urn:ietf:wg:oauth:2.0:oob',
-  scopes: 'system/*.*', 
+  scopes: 'system/Patient.* system/Observation.read system/QuestionnaireResponse.read', 
   jurisdiction_id: 1, 
   user_id: <USER_ID>, # where <USER_ID> is replaced with the idea of the user created in Step 4 (user.id)
   public_key_set: { "keys": [ <PUBLIC_KEY> ] }.deep_stringify_keys.to_yaml)
@@ -51,8 +51,12 @@ mysql> select * from oauth_applications;
 +----+-----------+--------------------+-----------------------+--------------------------------+-----------------------------------+--------------+----------------------------+----------------------------+---------------------+-----------------+
 | id | name      | uid                | secret                | redirect_uri                   | scopes                            | confidential | created_at                 | updated_at                 | public_key_set      | jurisdiction_id |
 +----+-----------+--------------------+-----------------------+--------------------------------+-----------------------------------+--------------+----------------------------+----------------------------+---------------------+-----------------+
-|  1 | demo      | demo-oauth-app-uid | demo-oauth-app-secret | http://localhost:4000/redirect | user/*.read user/*.write user/*.* |            1 | 2020-06-02 13:22:47.550013 | 2020-06-02 13:22:47.550013 | NULL                |            NULL |
-|  4 | myTestApp | myTestApp          | <ABRIDGED>            | urn:ietf:wg:oauth:2.0:oob      | system/*.*                        |            1 | 2020-09-08 20:15:11.183139 | 2020-09-08 20:15:11.183139 | ---keys: <ABRIDGED> |               1 |
+|  1 | demo      | demo-oauth-app-uid | demo-oauth-app-secret | http://localhost:4000/redirect | user/Patient.*                    |            1 | 2020-06-02 13:22:47.550013 | 2020-06-02 13:22:47.550013 | NULL                |            NULL |
+|    |           |                    |                       |                                | user/Observation.read             |              |                            |                            |                     |                 |
+|    |           |                    |                       |                                | user/QuestionnaireResponse.read   |              |                            |                            |                     |                 |
+|  4 | myTestApp | myTestApp          | <ABRIDGED>            | urn:ietf:wg:oauth:2.0:oob      | system/Patient.*                  |            1 | 2020-09-08 20:15:11.183139 | 2020-09-08 20:15:11.183139 | ---keys: <ABRIDGED> |               1 |
+|    |           |                    |                       |                                | system/Observation.read           |              |                            |                            |                     |                 |
+|    |           |                    |                       |                                | system/QuestionnaireResponse.read |              |                            |                            |                     |                 |
 +----+-----------+--------------------+-----------------------+--------------------------------+-----------------------------------+--------------+----------------------------+----------------------------+---------------------+-----------------+
 2 rows in set (0.00 sec)
 
@@ -106,7 +110,7 @@ REQUEST
 ```
 curl --location --request POST 'http://localhost:3000/oauth/token' \
      --header 'Content-Type: application/x-www-form-urlencoded' \
-     --data-urlencode 'scope=system/*.*' \
+     --data-urlencode 'scope=system/Patient.* system/Observation.read system/QuestionnaireResponse.read' \
      --data-urlencode 'grant_type=client_credentials' \
      --data-urlencode 'client_assertion_type=urn:ietf:params:oauth:client-assertion-type:jwt-bearer' \
      --data-urlencode 'client_assertion=<JWT FROM STEP 6>' \
@@ -120,7 +124,7 @@ RESPONSE
     "access_token": "fXHoedJMq-mdf8cqQvw5a4AY7SOb92McbJvDzNSP5q4",
     "token_type": "Bearer",
     "expires_in": 7200,
-    "scope": "system/*.*",
+    "scope": "system/Patient.* system/Observation.read system/QuestionnaireResponse.read",
     "created_at": 1599601092
 }
 ```
