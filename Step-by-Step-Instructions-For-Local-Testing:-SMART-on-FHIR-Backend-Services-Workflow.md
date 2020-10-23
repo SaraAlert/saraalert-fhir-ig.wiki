@@ -21,27 +21,36 @@ Either keep this tool open with the generated values or save off all of the disp
 - Public Key (X.509 PEM Format)
 
 ## Register a New API Client Application
-4. Open the Rails console and create a new "shadow user" to be used by this new application when creating/updating records. 
+4. Run the `admin:create_oauth_app_for_backend_services_workflow` rake task to both create a new "shadow user" to be used by this new application when creating/updating records, and to create the new OAuth application as well. This rake task requires that you first set an environment variable called `API_FILE_PATH` to the path of a json file that contains needed data. 
+
+For example, if there is a file named `api_data.json` that looks like the following:
 ```
-bundle exec rails console # open Rails console
-User.create!(email: "test@example.com", password: User.rand_gen, jurisdiction: Jurisdiction.find_by(id: 1), force_password_change: false, api_enabled: true)
+{
+  "app_name": "test-m2m-app",
+  "email":  "testapp@example.com",
+  "jurisdiction_path": "USA",
+  "public_key_set": {
+    "keys": [<PUBLIC_KEY>]
+  },
+  "scopes": "system/Patient.* system/Observation.read system/QuestionnaireResponse.read user/Patient.* user/Observation.read user/QuestionnaireResponse.read",
+  "redirect_uri": "urn:ietf:wg:oauth:2.0:oob"
+}
+```
+You can then set the environment variable:
+```
+export API_FILE_PATH="path/to/api_data.json"
 ```
 
-5. In the Rails console, create a new Doorkeeper OAuth application. The formal process for this registration requires admins to be sent the JWKS (JSON Web Key Set), desired jurisdiction, and email for associated user, and admins would then provide the generated client ID. Since this is just for local testing, the client ID is being sent manually and we assume an associated jurisdiction. 
-
-The "public key" obtained in Step 2 is what will be used to populate the <PUBLIC_KEY> in this step.
-
-
+and then run the rake task. 
 ```
-bundle exec rails console # Open Rails console
-Doorkeeper::Application.create(
-  name: 'myTestApp',
-  uid: 'myTestApp',
-  redirect_uri: 'urn:ietf:wg:oauth:2.0:oob',
-  scopes: 'system/Patient.* system/Observation.read system/QuestionnaireResponse.read', 
-  jurisdiction_id: 1, 
-  user_id: <USER_ID>, # where <USER_ID> is replaced with the idea of the user created in Step 4 (user.id)
-  public_key_set: { "keys": [ <PUBLIC_KEY> ] }.deep_stringify_keys.to_yaml)
+bundle exec rake admin:create_oauth_app_for_backend_services_workflow
+```
+
+You will see the Client ID of the shadow user and OAuth Application as part of the output:
+```
+Successfully created user with ID <GENERATED_USER_ID> and email testapp@example.com!
+Successfully created user with OAuth Application!
+Client ID: <GENERATED_CLIENT_ID>
 ```
 
 6. OPTIONAL: Verify the application was properly registered by querying the database.
